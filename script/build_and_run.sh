@@ -26,6 +26,7 @@ contents="$app/Contents"
 helper="$contents/Helpers/HP2Nitido.app"
 mkdir -p "$contents"/{MacOS,Resources} "$helper/Contents"/{MacOS,Resources/fonts,Resources/licenses}
 cp Support/Info.plist "$contents/"
+cp -R Support/{en,pt-BR}.lproj "$contents/Resources/"
 swiftc -module-cache-path "$cache" -target arm64-apple-macosx15.0 -O -parse-as-library App/*.swift Services/*.swift Views/*.swift -o "$contents/MacOS/HP2Iniciar"
 mkdir "$stage/AppIcon.iconset"
 swiftc -module-cache-path "$cache" Support/Icon.swift -o "$stage/Icon"
@@ -45,8 +46,8 @@ cp Support/HP2-MIT.txt "$helper/Contents/Resources/licenses/"
 plutil -replace CFBundleIdentifier -string local.guilherme.hp2.nitido "$helper/Contents/Info.plist"
 plutil -replace CFBundleName -string HP2Nitido "$helper/Contents/Info.plist"
 plutil -replace CFBundleDisplayName -string "Harry Potter 2" "$helper/Contents/Info.plist"
-cp Support/LEIA-ME.txt "$contents/Resources/"
-/usr/bin/zip -Xq "$contents/Resources/Codigo.zip" README.md .gitignore .gitattributes App/*.swift Services/*.swift Views/*.swift Support/{Icon.swift,Info.plist,HP2-MIT.txt,LEIA-ME.txt,nitidez.patch} Tests/*.swift docs/icon.png docs/*.md script/*.sh .codex/environments/environment.toml
+cp Support/{LEIA-ME,README-EN}.txt "$contents/Resources/"
+/usr/bin/zip -Xq "$contents/Resources/Codigo.zip" README.md .gitignore .gitattributes App/*.swift Services/*.swift Views/*.swift Support/{Icon.swift,Info.plist,HP2-MIT.txt,LEIA-ME.txt,README-EN.txt,nitidez.patch} Support/*.lproj/*.strings Tests/*.swift docs/icon.png docs/*.md script/*.sh .codex/environments/environment.toml
 codesign --force --sign - "$helper"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict --verbose=1 "$app"

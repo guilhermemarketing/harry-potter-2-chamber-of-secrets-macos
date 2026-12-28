@@ -19,8 +19,8 @@ struct LauncherView: View {
         }.first
     }
     private var launchTitle: String {
-        if ui.busy {return "Abrindo…"}
-        return ui.inGame ? "Voltar ao jogo" : "Jogar"
+        if ui.busy {return String(localized:"Abrindo…")}
+        return ui.inGame ? String(localized:"Voltar ao jogo") : String(localized:"Jogar")
     }
     var body: some View {
         VStack(spacing:0) {
@@ -78,7 +78,7 @@ struct LauncherView: View {
     }
     private func revealSaves() {
         let path = FileManager.default.fileExists(atPath:files.saves.path) ? files.saves : files.support.appendingPathComponent("User")
-        if !NSWorkspace.shared.open(path) {ui.errorText = "A pasta das partidas ainda não existe."}
+        if !NSWorkspace.shared.open(path) {ui.errorText = String(localized:"A pasta das partidas ainda não existe.")}
     }
     private func play() {
         guard !ui.busy else {return}
@@ -96,7 +96,7 @@ struct LauncherView: View {
             NSWorkspace.shared.openApplication(at:target,configuration:config) { app,error in
                 DispatchQueue.main.async {
                     ui.busy = false
-                    guard let app else {ui.errorText = error?.localizedDescription ?? "Falha ao abrir o jogo.";return}
+                    guard let app else {ui.errorText = error?.localizedDescription ?? String(localized:"Falha ao abrir o jogo.");return}
                     app.activate(options:[.activateAllWindows])
                     NSApp.terminate(nil)
                 }
@@ -104,12 +104,12 @@ struct LauncherView: View {
         } catch {ui.errorText = error.localizedDescription}
     }
     private func uninstall() {
-        guard !ui.busy, activeGame == nil else {ui.errorText = "Feche o jogo antes de desinstalar."; return}
+        guard !ui.busy, activeGame == nil else {ui.errorText = String(localized:"Feche o jogo antes de desinstalar."); return}
         do {
             try files.remove { try FileManager.default.trashItem(at:$0,resultingItemURL:nil) }
             NSApp.terminate(nil)
         } catch {
-            ui.errorText = "A desinstalação não foi concluída. " + error.localizedDescription
+            ui.errorText = String(localized:"A desinstalação não foi concluída. \(error.localizedDescription)")
         }
     }
 }

@@ -1,0 +1,34 @@
+/* Keys are the Portuguese source strings used in the Swift code. */
+
+/* Window and artwork */
+"Harry Potter 2 PT-BR" = "Harry Potter 2";
+"E A CÂMARA SECRETA" = "AND THE CHAMBER OF SECRETS";
+
+/* Texture option */
+"Realçar texturas" = "Enhance textures";
+"Mais nitidez nos cenários e objetos." = "Sharper scenery and objects.";
+"Texturas originais, sem filtro." = "Original textures, no filter.";
+"Feche o jogo para trocar o visual." = "Quit the game to change the look.";
+
+/* Buttons */
+"Jogar" = "Play";
+"Abrindo…" = "Opening…";
+"Voltar ao jogo" = "Return to game";
+"Partidas salvas" = "Saved games";
+"Desinstalar…" = "Uninstall…";
+"Mover o jogo e o atalho para a Lixeira" = "Move the game and this launcher to the Trash";
+"Feche o jogo antes de desinstalar." = "Quit the game before uninstalling.";
+
+/* Uninstall confirmation */
+"Desinstalar Harry Potter 2?" = "Uninstall Harry Potter 2?";
+"Cancelar" = "Cancel";
+"Mover para a Lixeira" = "Move to Trash";
+"O jogo original, os dados instalados, o filtro e este atalho irão para a Lixeira. Suas partidas salvas e preferências ficarão no Mac." = "The original game, its installed data, the filter and this launcher will be moved to the Trash. Your saved games and preferences will stay on this Mac.";
+
+/* Errors */
+"A pasta das partidas ainda não existe." = "The saved games folder doesn’t exist yet.";
+"Falha ao abrir o jogo." = "The game couldn’t be opened.";
+"A desinstalação não foi concluída. %@" = "The uninstall didn’t finish. %@";
+"Os dados do jogo não foram encontrados nesta conta do Mac." = "The game data wasn’t found in this Mac user account.";
+"Não encontrei essa versão do jogo. Tente mudar a opção de texturas." = "That version of the game wasn’t found. Try changing the texture option.";
+"Não foi possível confirmar os caminhos da instalação. Os arquivos foram mantidos." = "The installation paths couldn’t be verified. No files were moved.";
