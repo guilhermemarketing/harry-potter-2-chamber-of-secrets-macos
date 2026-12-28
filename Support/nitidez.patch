@@ -1,0 +1,72 @@
+--- a/crates/hp2-wgpu/src/shaders/common.wgsl
++++ b/crates/hp2-wgpu/src/shaders/common.wgsl
+@@ -152,6 +152,47 @@
+     return textureSample(tex, samp, tex_coords);
+ }
+ 
++
++// Contrast-limited detail reconstruction for world materials. Keep the input
++// texel's opacity and leave cutouts, effects, lightmaps and UI on their own paths.
++fn material_detail(tex: texture_2d<f32>, samp: sampler, uv: vec2<f32>, flags: u32) -> vec4<f32> {
++    let extent = vec2<f32>(textureDimensions(tex, 0));
++    let dx = dpdx(uv);
++    let dy = dpdy(uv);
++    let footprint = max(length(dx * extent), length(dy * extent));
++    let strength = 1.0 - smoothstep(0.65, 2.1, footprint);
++    let center = textureSample(tex, samp, uv);
++    if ((flags & (DRAW_FLAG_MASKED | DRAW_FLAG_ALPHA_BLENDED | DRAW_FLAG_MODULATED)) != 0u
++            || min(extent.x, extent.y) < 32.0 || strength <= 0.0) {
++        return center;
++    }
++
++    // Compress the bilinear transition slightly at high magnification. The
++    // unmodified gradients select the mip level even across texel boundaries.
++    let phase = fract(uv * extent - 0.5);
++    let warp = phase * (1.0 - phase) * (2.0 * phase - 1.0);
++    let local_uv = uv + warp * (0.56 * (1.0 - smoothstep(0.2, 0.9, footprint))) / extent;
++    let base = textureSampleGrad(tex, samp, local_uv, dx, dy);
++    let x = vec2<f32>(0.92 / extent.x, 0.0);
++    let y = vec2<f32>(0.0, 0.92 / extent.y);
++    let l = textureSampleGrad(tex, samp, local_uv - x, dx, dy);
++    let r = textureSampleGrad(tex, samp, local_uv + x, dx, dy);
++    let t = textureSampleGrad(tex, samp, local_uv - y, dx, dy);
++    let b = textureSampleGrad(tex, samp, local_uv + y, dx, dy);
++
++    // Bound local contrast and fade out on strong edges to limit halos.
++    let low = min(min(l, r), min(t, b));
++    let high = max(max(l, r), max(t, b));
++    let weights = vec3<f32>(0.2126, 0.7152, 0.0722);
++    let detail = dot(base.rgb - 0.25 * (l.rgb + r.rgb + t.rgb + b.rgb), weights);
++    let contrast = dot(max(high.rgb, base.rgb) - min(low.rgb, base.rgb), weights);
++    let gain = mix(0.86, 0.18, smoothstep(0.10, 0.52, contrast));
++    let boost = clamp(detail * gain, -0.045, 0.045);
++    let enhanced = clamp(base.rgb + vec3<f32>(boost), vec3<f32>(0.0), vec3<f32>(1.0));
++    let opaque = smoothstep(0.89, 1.0, min(center.a, low.a));
++    return vec4<f32>(mix(center.rgb, enhanced, strength * opaque), center.a);
++}
++
+ // == GLSL's `ApplyPolyFlags(vec4 Color, uint DrawFlags)`. Fragment-stage
+ // only: `discard` is only legal inside a @fragment entry point in WGSL,
+ // exactly as in the real source.
+--- a/crates/hp2-wgpu/src/shaders/complex.wgsl
++++ b/crates/hp2-wgpu/src/shaders/complex.wgsl
+@@ -179,7 +179,7 @@
+     let params = draw_params[in.draw_id];
+     let draw_flags = params.draw_flags;
+ 
+-    var color = get_texel(diffuse_texture, diffuse_sampler, in.tex_coords);
++    var color = material_detail(diffuse_texture, diffuse_sampler, in.tex_coords, draw_flags);
+     // == GLSL's `Color *= GetDiffuseInfo(DrawID).x; // Diffuse factor.`
+     color = color * params.diffuse_info.x;
+     // == GLSL's `Color.a *= GetDiffuseInfo(DrawID).z; // Alpha.`
+--- a/crates/hp2-wgpu/src/shaders/gouraud.wgsl
++++ b/crates/hp2-wgpu/src/shaders/gouraud.wgsl
+@@ -163,7 +163,7 @@
+ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
+     let diffuse_info = draw_params[in.draw_id].diffuse_info;
+     let draw_flags = draw_params[in.draw_id].draw_flags;
+-    var color = get_texel(diffuse_texture, diffuse_sampler, in.tex_coords);
++    var color = material_detail(diffuse_texture, diffuse_sampler, in.tex_coords, draw_flags);
+     // == GLSL's `Color *= GetDiffuseInfo(DrawID).z;` (diffuse factor)
+     color = color * diffuse_info.z;
+     // == GLSL's `Color.a *= GetDiffuseInfo(DrawID).w;` (alpha)
