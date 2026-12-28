@@ -14,8 +14,9 @@ final class Delegate: NSObject, NSApplicationDelegate {
 struct Starter: App {
     @NSApplicationDelegateAdaptor(Delegate.self) private var delegate
     var body: some Scene {
-        Window("Harry Potter 2 PT-BR", id: "main") {
+        Window("Harry Potter 2", id: "main") {
             LauncherView()
+                .environment(\.locale, LauncherLanguage.current.locale)
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)

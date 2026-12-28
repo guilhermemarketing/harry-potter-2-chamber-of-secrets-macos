@@ -1,15 +1,38 @@
-Harry Potter 2 PT-BR • macOS 15 ou posterior • Apple Silicon
+Harry Potter 2 • macOS 15 or later • Apple Silicon
 
-Instale o motor original em ~/Applications/HarryPotter2.app e importe sua
-cópia do jogo de PC antes de abrir o launcher. Coloque Harry Potter 2 PT-BR.app
-em /Applications. O botão Jogar usa o visual escolhido em Realçar texturas.
-Feche o jogo para alternar entre os modos. A interface do launcher está em
-português. O idioma do jogo depende dos dados compatíveis que você importar.
+The launcher opens in Brazilian Portuguese when Portuguese is the primary
+language on your Mac. Otherwise it opens in English. The game language
+depends on the files you import and the editions the engine supports.
 
-O botão Desinstalar envia o launcher, o motor original e Data/Retail para a
-Lixeira após confirmação. Os controles e as partidas permanecem em
+Install the original engine at ~/Applications/HarryPotter2.app and use it
+to import your copy of the PC game. Quit the game and move Harry Potter 2
+PT-BR.app to /Applications. Keep the filename unchanged in both languages.
+Switch Sharpen textures on or off and click Play. Quit the game to switch
+modes.
+
+Uninstall asks for confirmation before moving the launcher, original engine
+and Data/Retail folder to the Trash. Your controls and saves stay in
 ~/Library/Application Support/Harry Potter 2/User.
-Para retirar só o filtro, mova apenas o launcher para a Lixeira no Finder.
+To remove only the filter and launcher, move just the launcher to the Trash
+in Finder. Codigo.zip contains the launcher source, patch and README.
 
-O código do launcher e o patch estão em Codigo.zip, com instruções no README.
+Português (Brasil) • macOS 15 ou posterior • Apple Silicon
+
+Se o idioma principal do Mac for português, o launcher abre em português do
+Brasil. Nos demais idiomas, abre em inglês. O idioma do jogo depende dos
+arquivos importados e das edições compatíveis com o motor.
+
+Instale o motor original em ~/Applications/HarryPotter2.app e use esse app
+para importar sua cópia do jogo de PC. Feche o jogo e coloque Harry Potter 2
+PT-BR.app em /Applications. Preserve o nome do arquivo nos dois idiomas.
+Escolha o visual em Realçar texturas e clique em Jogar. Feche o jogo antes
+de trocar de modo.
+
+O botão Desinstalar envia o launcher, o motor original e a pasta Data/Retail
+para a Lixeira após confirmação. Os controles e as partidas permanecem em
+~/Library/Application Support/Harry Potter 2/User.
+Para retirar só o filtro e o launcher, mova apenas o launcher para a Lixeira
+pelo Finder. O arquivo Codigo.zip contém o código do launcher, o patch e o
+README.
+
 https://github.com/guilhermemarketing/harry-potter-2-chamber-of-secrets-macos

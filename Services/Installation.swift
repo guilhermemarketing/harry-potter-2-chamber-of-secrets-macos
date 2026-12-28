@@ -29,11 +29,11 @@ struct Installation {
         }
     }
     func game(detail: Bool) throws -> URL {
-        guard dataReady else { throw Failure("Os dados do jogo não foram encontrados nesta conta do Mac.") }
+        guard dataReady else { throw Failure(LauncherLanguage.current.missingData) }
         let target = detail ? enhanced : original
         guard id(target) == (detail ? Self.detailID : Self.stockID),
               FileManager.default.isExecutableFile(atPath: target.appendingPathComponent("Contents/MacOS/HarryPotter2").path) else {
-            throw Failure("Não encontrei essa versão do jogo. Tente mudar a opção de texturas.")
+            throw Failure(LauncherLanguage.current.missingEngine)
         }
         return target
     }
@@ -41,7 +41,7 @@ struct Installation {
     func removalPlan() throws -> [URL] {
         let fm = FileManager.default
         let expected = applications.appendingPathComponent("Harry Potter 2 PT-BR.app")
-        let err = Failure("Não foi possível confirmar os caminhos da instalação. Os arquivos foram mantidos.")
+        let err = Failure(LauncherLanguage.current.invalidInstallation)
         func exact(_ url: URL) -> Bool {
             url.resolvingSymlinksInPath().path == url.standardizedFileURL.path
         }

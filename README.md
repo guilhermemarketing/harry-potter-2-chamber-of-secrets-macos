@@ -14,11 +14,13 @@ Play the 2002 PC game on an **Apple Silicon Mac running macOS 15 or later**. Thi
 
 ## Launcher
 
-The launcher is in Brazilian Portuguese. Switch **Realçar texturas** (Sharpen textures) on or off, then click **Jogar** (Play). Quit the game and reopen the launcher to change modes.
+The launcher checks your Mac’s primary language each time it opens. It uses **Brazilian Portuguese** for all variants of Portuguese and **English** for every other language. This setting only affects the launcher.
+
+Switch **Sharpen textures** on or off, then click **Play**. Quit the game and reopen the launcher to change modes.
 
 | Original textures | Sharpening enabled |
 | :---: | :---: |
-| [![Launcher with texture sharpening switched off](docs/capturas/launcher-original.png)](docs/capturas/launcher-original.png?raw=true) | [![Launcher with texture sharpening switched on](docs/capturas/launcher-filtro.png)](docs/capturas/launcher-filtro.png?raw=true) |
+| [![Launcher with texture sharpening switched off](docs/capturas/launcher-original-en.png)](docs/capturas/launcher-original-en.png?raw=true) | [![Launcher with texture sharpening switched on](docs/capturas/launcher-filtro-en.png)](docs/capturas/launcher-filtro-en.png?raw=true) |
 
 ## Texture comparison
 
@@ -35,8 +37,8 @@ If you already have the compatible engine in `~/Applications/` and have imported
 
 1. Download `HP2-macOS-arm64.zip` from the [compatible engine release](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc/releases/tag/compiled-rust-player-preview-2026-12-24). Unzip it and move `HarryPotter2.app` to `~/Applications/`, the Applications folder **inside your home folder**. In Finder, press **⌘⇧G** and paste the path.
 2. Open `HarryPotter2.app` and follow the [import guide](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc/blob/b799437e143908c0ab05b1545b640e62d84fb321/RETAIL_IMPORT.md) to import your PC installation. Quit when you reach the main menu.
-3. Download `HP2-Launcher-macOS-arm64.zip` from [Releases](https://github.com/guilhermemarketing/harry-potter-2-chamber-of-secrets-macos/releases/latest). Unzip it and drag **Harry Potter 2 PT-BR.app** to `/Applications/`, the **system-wide Applications folder**. Keep the app name unchanged.
-4. Open **Harry Potter 2 PT-BR**, choose your texture setting and click **Jogar** (Play).
+3. Download `HP2-Launcher-macOS-arm64.zip` from [Releases](https://github.com/guilhermemarketing/harry-potter-2-chamber-of-secrets-macos/releases/latest). Unzip it and drag **Harry Potter 2 PT-BR.app** to `/Applications/`, the **system-wide Applications folder**. Keep the filename unchanged in both languages so the uninstaller can verify the installation path.
+4. Open **Harry Potter 2 PT-BR**, choose your texture setting and click **Play**.
 
 Voice language depends on the files you import and the editions the engine supports. In-game menus may appear in English. The apps are ad hoc signed and have not been notarized by Apple. The release includes a SHA-256 checksum for the launcher ZIP.
 
@@ -46,11 +48,11 @@ The [WGSL shader patch](Support/nitidez.patch) samples neighboring texels to bri
 
 | Launcher control | What it does |
 | --- | --- |
-| Realçar texturas · On | Starts the bundled engine with the sharpening filter. |
-| Realçar texturas · Off | Starts the original engine at `~/Applications/HarryPotter2.app`. |
-| Voltar ao jogo (Return to game) | Brings the running game to the foreground. |
-| Partidas salvas (Saved games) | Opens the save folder in Finder. |
-| Desinstalar (Uninstall) | Asks for confirmation before moving the launcher, the original app and `Data/Retail` to the Trash. Disabled while the game is running. |
+| Sharpen textures · On | Starts the bundled engine with the sharpening filter. |
+| Sharpen textures · Off | Starts the original engine at `~/Applications/HarryPotter2.app`. |
+| Return to game | Brings the running game to the foreground. |
+| Saved games | Opens the save folder in Finder. |
+| Uninstall | Asks for confirmation before moving the launcher, the original app and `Data/Retail` to the Trash. Disabled while the game is running. |
 
 ## Saves and controls
 
@@ -75,7 +77,7 @@ The app is built at `dist/Harry Potter 2 PT-BR.app`. The engine build uses two p
 - After editing the shader patch, run `./script/build_engine.sh`, then repeat the last build command above.
 - To use an existing `hp2_game_rust` binary compiled with the filter, set `HP2_BINARY` to its full path.
 
-The [engine build script](script/build_engine.sh) verifies the [pinned revision](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc/commit/b799437e143908c0ab05b1545b640e62d84fb321), applies the patch and tests the shaders. The [launcher tests](Tests/RemovalTest.swift) use a mock installation to check paths and verify that saved games survive removal. See the [local performance measurements in Portuguese](docs/bugs-aprendizados.md).
+The [engine build script](script/build_engine.sh) verifies the [pinned revision](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc/commit/b799437e143908c0ab05b1545b640e62d84fb321), applies the patch and tests the shaders. The [language tests](Tests/LanguageTest.swift) check Portuguese variants and the English fallback. The [launcher tests](Tests/RemovalTest.swift) use a mock installation to check paths and verify that saved games survive removal. See the [local performance measurements in Portuguese](docs/bugs-aprendizados.md).
 
 ## Credits
 
@@ -89,13 +91,15 @@ This independent project is unaffiliated with EA or Warner Bros. The game and fr
 
 ### Harry Potter e a Câmara Secreta para macOS
 
-Launcher em português para o jogo de PC de 2002, com um filtro opcional que realça os detalhes dos cenários e objetos. Feito em SwiftUI para **Mac com Apple Silicon e macOS 15 ou posterior**. O motor nativo [hp2](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc) renderiza o jogo com wgpu e Metal.
+Launcher bilíngue para o jogo de PC de 2002, com um filtro opcional que realça os detalhes dos cenários e objetos. Feito em SwiftUI para **Mac com Apple Silicon e macOS 15 ou posterior**. O motor nativo [hp2](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc) renderiza o jogo com wgpu e Metal.
 
 [**Baixar o launcher**](https://github.com/guilhermemarketing/harry-potter-2-chamber-of-secrets-macos/releases/latest) · [Comparar texturas](#comparativo-de-texturas) · [Instalar](#instalar) · [Como compilar](#compilar-a-partir-do-código) · [Código do filtro](Support/nitidez.patch)
 
 > **Você precisa de uma cópia própria do jogo de PC.** O download contém o launcher e o motor com o filtro. Os mapas, texturas, músicas, vozes, executáveis de Windows e partidas do jogo ficam fora deste projeto.
 
 ### Tela do launcher
+
+A cada abertura, o launcher verifica o idioma principal do Mac. Se for qualquer variante do português, inclusive o de Portugal, a interface abre em **português do Brasil**. Em todos os outros idiomas, abre em **inglês**. Essa escolha vale só para o launcher.
 
 Escolha o visual em **Realçar texturas** antes de clicar em **Jogar**. Os dois modos usam as mesmas partidas salvas.
 
@@ -116,10 +120,10 @@ Observe o piso azul entre as tochas e, na segunda cena, os relevos e as juntas e
 
 1. Baixe `HP2-macOS-arm64.zip` na [versão compatível do motor](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc/releases/tag/compiled-rust-player-preview-2026-12-24). Extraia e coloque `HarryPotter2.app` em `~/Applications/`, a pasta Aplicativos do seu usuário. No Finder, use **⌘⇧G** para abrir esse caminho.
 2. Abra o app original e importe sua instalação de PC seguindo o [guia de importação](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc/blob/b799437e143908c0ab05b1545b640e62d84fb321/RETAIL_IMPORT.md). Quando chegar ao menu, feche o jogo. Se já instalou essa versão e importou os dados, pule para o próximo passo.
-3. Baixe `HP2-Launcher-macOS-arm64.zip` em [Releases](https://github.com/guilhermemarketing/harry-potter-2-chamber-of-secrets-macos/releases/latest), extraia e arraste **Harry Potter 2 PT-BR.app** para `/Applications/`, a pasta Aplicativos do Mac. Preserve o nome do aplicativo.
+3. Baixe `HP2-Launcher-macOS-arm64.zip` em [Releases](https://github.com/guilhermemarketing/harry-potter-2-chamber-of-secrets-macos/releases/latest), extraia e arraste **Harry Potter 2 PT-BR.app** para `/Applications/`, a pasta Aplicativos do Mac. Mantenha o mesmo nome de arquivo nos dois idiomas para que o desinstalador consiga verificar o caminho da instalação.
 4. Abra **Harry Potter 2 PT-BR**, escolha **Realçar texturas** e clique em **Jogar**. Para trocar o visual, encerre o jogo e reabra o launcher.
 
-O launcher tem interface em português. A dublagem depende dos dados importados e da compatibilidade da edição com o motor. Os menus internos podem aparecer em inglês. Os aplicativos usam assinatura local ad hoc, sem notarização da Apple. A página da versão inclui o SHA-256 do ZIP.
+A dublagem depende dos dados importados e da compatibilidade da edição com o motor. Os menus internos podem aparecer em inglês. Os aplicativos usam assinatura local ad hoc, sem notarização da Apple. A página da versão inclui o SHA-256 do ZIP.
 
 ### O que o filtro faz
 
@@ -152,7 +156,7 @@ cd harry-potter-2-chamber-of-secrets-macos
 
 O aplicativo sai em `dist/Harry Potter 2 PT-BR.app`. O build usa dois trabalhos simultâneos por padrão. Para preparar somente os fontes e verificar o patch, execute `./script/build_engine.sh --prepare-only`. Para recompilar após editar o filtro, execute `./script/build_engine.sh` e repita o último comando de montagem. A variável `HP2_BINARY` permite apontar para um `hp2_game_rust` já compilado com o filtro.
 
-O [script do motor](script/build_engine.sh) confere a [revisão exata](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc/commit/b799437e143908c0ab05b1545b640e62d84fb321), aplica o patch e testa os shaders. Os [testes do launcher](Tests/RemovalTest.swift) usam uma instalação fictícia para verificar os caminhos e a preservação das partidas. Veja também as [medições locais](docs/bugs-aprendizados.md).
+O [script do motor](script/build_engine.sh) confere a [revisão exata](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc/commit/b799437e143908c0ab05b1545b640e62d84fb321), aplica o patch e testa os shaders. Os [testes de idioma](Tests/LanguageTest.swift) verificam as variantes de português e o uso do inglês nos demais casos. Os [testes do launcher](Tests/RemovalTest.swift) usam uma instalação fictícia para verificar os caminhos e a preservação das partidas. Veja também as [medições locais](docs/bugs-aprendizados.md).
 
 ### Créditos
 

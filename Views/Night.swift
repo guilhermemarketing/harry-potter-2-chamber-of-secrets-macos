@@ -47,9 +47,9 @@ struct Night: View {
                 }
             }
             VStack(spacing: 4) {
-                Image(systemName:"moon.stars.fill").font(.system(size:22)).padding(.bottom, 5)
+                Image(systemName:"moon.stars.fill").accessibilityHidden(true).font(.system(size:22)).padding(.bottom, 5)
                 Text("Harry Potter").font(.system(size:44, weight:.medium, design:.serif)).tracking(-1)
-                Text("E A CÂMARA SECRETA").font(.system(size:12, weight:.semibold, design:.serif)).tracking(2.7)
+                Text(LauncherLanguage.current.subtitle).font(.system(size:12, weight:.semibold, design:.serif)).tracking(2.7)
             }
             .foregroundStyle(Self.gold)
             .shadow(color:.black.opacity(0.4),radius:5,y:2)

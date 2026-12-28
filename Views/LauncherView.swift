@@ -13,14 +13,15 @@ struct LauncherView: View {
     @AppStorage("detail") private var detail = true
     @StateObject private var ui = WindowState()
     private let files = Installation.current
+    private let language = LauncherLanguage.current
     private var activeGame: NSRunningApplication? {
         [Installation.detailID, Installation.stockID].lazy.compactMap {
             NSRunningApplication.runningApplications(withBundleIdentifier:$0).first { !$0.isTerminated }
         }.first
     }
     private var launchTitle: String {
-        if ui.busy {return "Abrindo…"}
-        return ui.inGame ? "Voltar ao jogo" : "Jogar"
+        if ui.busy {return language.opening}
+        return ui.inGame ? language.resume : language.play
     }
     var body: some View {
         VStack(spacing:0) {
@@ -28,8 +29,8 @@ struct LauncherView: View {
             VStack(spacing:20) {
                 Toggle(isOn:$detail) {
                     VStack(alignment:.leading,spacing:5) {
-                        Text("Realçar texturas").font(.system(size:16,weight:.semibold))
-                        Text(ui.inGame ? "Feche o jogo para trocar o visual." : detail ? "Mais nitidez nos cenários e objetos." : "Texturas originais, sem filtro.")
+                        Text(language.sharpen).font(.system(size:16,weight:.semibold))
+                        Text(ui.inGame ? language.quitToSwitch : detail ? language.filterOn : language.filterOff)
                             .font(.system(size:13)).foregroundStyle(.white.opacity(0.72))
                     }.frame(maxWidth:.infinity,alignment:.leading)
                 }
@@ -38,7 +39,7 @@ struct LauncherView: View {
                 .disabled(ui.busy || ui.inGame)
                 Button(action:play) {
                     HStack(spacing:9) {
-                        Image(systemName:"play.fill").font(.system(size:14))
+                        Image(systemName:"play.fill").font(.system(size:14)).accessibilityHidden(true)
                         Text(launchTitle).font(.system(size:17,weight:.semibold))
                     }
                     .frame(maxWidth:.infinity,minHeight:48).contentShape(Rectangle())
@@ -48,14 +49,14 @@ struct LauncherView: View {
                 .disabled(ui.busy)
                 HStack {
                     Button { revealSaves() } label: {
-                        Label("Partidas salvas", systemImage:"folder")
+                        Label(language.saves, systemImage:"folder")
                     }.foregroundStyle(.white.opacity(0.85))
                     Spacer()
                     Button { ui.confirm = true } label: {
-                        Label("Desinstalar…", systemImage:"trash")
+                        Label(language.uninstall, systemImage:"trash")
                     }.foregroundStyle(Color(red:1,green:0.65,blue:0.6))
                         .disabled(ui.busy || ui.inGame)
-                        .help(ui.inGame ? "Feche o jogo antes de desinstalar." : "Mover o jogo e o atalho para a Lixeira")
+                        .help(ui.inGame ? language.quitToUninstall : language.uninstallHelp)
                 }.buttonStyle(.plain).font(.system(size:13,weight:.medium))
             }
             .padding(.horizontal,32).padding(.top,9).padding(.bottom,28)
@@ -66,11 +67,11 @@ struct LauncherView: View {
         .onAppear { ui.inGame = activeGame != nil }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for:NSWorkspace.didLaunchApplicationNotification)) { _ in ui.inGame = activeGame != nil }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for:NSWorkspace.didTerminateApplicationNotification)) { _ in ui.inGame = activeGame != nil }
-        .alert("Desinstalar Harry Potter 2?",isPresented:$ui.confirm) {
-            Button("Cancelar",role:.cancel) {}
-            Button("Mover para a Lixeira",role:.destructive) { uninstall() }
+        .alert(language.confirmUninstall,isPresented:$ui.confirm) {
+            Button(language.cancel,role:.cancel) {}
+            Button(language.moveToTrash,role:.destructive) { uninstall() }
         } message: {
-            Text("O jogo original, os dados instalados, o filtro e este atalho irão para a Lixeira. Suas partidas salvas e preferências ficarão no Mac.")
+            Text(language.uninstallDetails)
         }
         .alert("Harry Potter 2",isPresented:Binding(get:{ui.errorText != nil},set:{if !$0 {ui.errorText = nil}})) {
             Button("OK",role:.cancel) {}
@@ -78,7 +79,7 @@ struct LauncherView: View {
     }
     private func revealSaves() {
         let path = FileManager.default.fileExists(atPath:files.saves.path) ? files.saves : files.support.appendingPathComponent("User")
-        if !NSWorkspace.shared.open(path) {ui.errorText = "A pasta das partidas ainda não existe."}
+        if !NSWorkspace.shared.open(path) {ui.errorText = language.missingSaves}
     }
     private func play() {
         guard !ui.busy else {return}
@@ -96,7 +97,10 @@ struct LauncherView: View {
             NSWorkspace.shared.openApplication(at:target,configuration:config) { app,error in
                 DispatchQueue.main.async {
                     ui.busy = false
-                    guard let app else {ui.errorText = error?.localizedDescription ?? "Falha ao abrir o jogo.";return}
+                    guard let app else {
+                        ui.errorText = language.launchFailed + (error.map { " " + $0.localizedDescription } ?? "")
+                        return
+                    }
                     app.activate(options:[.activateAllWindows])
                     NSApp.terminate(nil)
                 }
@@ -104,12 +108,12 @@ struct LauncherView: View {
         } catch {ui.errorText = error.localizedDescription}
     }
     private func uninstall() {
-        guard !ui.busy, activeGame == nil else {ui.errorText = "Feche o jogo antes de desinstalar."; return}
+        guard !ui.busy, activeGame == nil else {ui.errorText = language.quitToUninstall; return}
         do {
             try files.remove { try FileManager.default.trashItem(at:$0,resultingItemURL:nil) }
             NSApp.terminate(nil)
         } catch {
-            ui.errorText = "A desinstalação não foi concluída. " + error.localizedDescription
+            ui.errorText = language.uninstallFailed + " " + error.localizedDescription
         }
     }
 }
