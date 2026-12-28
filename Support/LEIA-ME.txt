@@ -4,6 +4,10 @@ The launcher opens in Brazilian Portuguese when Portuguese is the primary
 language on your Mac. Otherwise it opens in English. The game language
 depends on the files you import and the editions the engine supports.
 
+To update, quit both apps and replace only the launcher. Keep the same
+engine and folder layout. Do not click Uninstall. Spell effects and Smooth
+character motion start off. Quit the game before changing these options.
+
 For a portable build, keep the launcher beside Applications and Library
 on the game drive. Automatic uninstall is disabled in that mode. See the
 README in Codigo.zip for the folder layout and direct campaign option.
@@ -22,6 +26,10 @@ To remove only the filter and launcher, move just the launcher to the Trash
 in Finder. Codigo.zip contains the launcher source, patch and README.
 
 Português (Brasil) • macOS 15 ou posterior • Apple Silicon
+
+Para atualizar, feche o jogo e o launcher. Substitua apenas o launcher.
+Mantenha o motor e as pastas. Evite o botão Desinstalar. Efeitos de magia
+e Suavizar movimentos vêm desligados. Feche o jogo para trocar as opções.
 
 Na versão portátil, mantenha o launcher ao lado de Applications e Library
 no disco do jogo. A desinstalação automática fica desativada nesse modo.

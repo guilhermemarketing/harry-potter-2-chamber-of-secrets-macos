@@ -1,12 +1,12 @@
 # Changelog
 
-[English](#unreleased) · [Português](#ainda-sem-release)
+[English](#v120) · [Português](#v120-em-português)
 
-## Unreleased
+## v1.2.0
 
 ### 2026-12-28
 
-#### Optional visual mods for engine v0.2.1
+#### Optional visual mods for the December 24 preview and v0.2.1
 
 - **Spell effects** adds a pulsing wand light, orbiting sparks, spirals and expanding rings to supported spell emitters. The [mod files](Support/Magic/) include three original sprites and their generation prompts.
 - **Smooth character motion** softens transitions between skeletal poses at render time. It preserves root movement and gameplay timing. The 16 ms filter may introduce a slight visual delay.
@@ -20,11 +20,11 @@
 - Added packaging support for an existing filtered v0.2.1 binary and its matching OpenAL library. The default build still targets the December 24 preview.
 - Added tests for both launch modes, stale paths, save selection and localization. Documented a windowed workaround for the in-game menu. The cause of the fullscreen issue remains open.
 
-## Ainda sem release
+## v1.2.0 em português
 
 ### 28/12/2026
 
-#### Mods visuais opcionais para o motor v0.2.1
+#### Mods visuais opcionais para a prévia de 24 de dezembro e a v0.2.1
 
 - **Efeitos de magia** acrescenta luz pulsante na varinha, faíscas em órbita, espirais e ondas de luz nas magias compatíveis. A [pasta do mod](Support/Magic/) inclui três sprites originais e os prompts de geração.
 - **Suavizar movimentos** suaviza as transições entre poses dos personagens 3D durante a renderização. O deslocamento e o ritmo do jogo permanecem iguais. O filtro de 16 ms pode causar um pequeno atraso visual.
@@ -40,5 +40,6 @@
 
 ## Releases
 
+- [v1.2.0](https://github.com/guilhermemarketing/harry-potter-2-chamber-of-secrets-macos/releases/tag/v1.2.0) · Visual mods and portable launcher / Mods visuais e launcher portátil
 - [v1.1.0](https://github.com/guilhermemarketing/harry-potter-2-chamber-of-secrets-macos/releases/tag/v1.1.0) · English and Brazilian Portuguese launcher / Launcher em inglês e português do Brasil
 - [v1.0.0](https://github.com/guilhermemarketing/harry-potter-2-chamber-of-secrets-macos/releases/tag/v1.0.0) · Apple Silicon launcher and texture filter / Launcher para Apple Silicon e filtro de nitidez

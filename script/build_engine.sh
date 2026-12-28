@@ -23,7 +23,11 @@ git sparse-checkout set crates ThirdParty Build Tests
 git checkout --detach "$revision"
 git apply --check "$root/Support/nitidez.patch"
 git apply "$root/Support/nitidez.patch"
-echo "Patch aplicado em $checkout"
+git apply --check "$root/Support/Magic/preview.patch"
+git apply "$root/Support/Magic/preview.patch"
+cp "$root"/Support/Magic/{wand,orb,impact}.png "$root/Support/Magic/spell_fx.rs" crates/hp2-wgpu/src/
+cp "$root/Support/Magic/pose.rs" crates/hp2-engine/src/
+echo "Patches aplicados em $checkout"
 if [[ "${1:-build}" = --prepare-only ]]; then exit 0; fi
 export CARGO_TARGET_DIR="$root/.build/target"
 export HP2_ARTIFACT_DIR="$root/.build/artifacts"
@@ -32,6 +36,9 @@ export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
 export CARGO_PROFILE_RELEASE_DEBUG=0
 export CARGO_PROFILE_RELEASE_STRIP=debuginfo
 mkdir -p "$HP2_ARTIFACT_DIR"
-cargo test --release --locked -p hp2-wgpu --lib every_wgsl_shader_parses_and_validates
+for test in 'hp2-wgpu isolated_effects' 'hp2-wgpu every_wgsl_shader_parses_and_validates' 'hp2-engine visual_pose_keeps_root_and_resets_after_a_cut'; do
+    cargo test --release --locked -p "${test%% *}" --lib "${test#* }" | tee "$HP2_ARTIFACT_DIR/${test#* }.log"
+    grep -q '1 passed' "$HP2_ARTIFACT_DIR/${test#* }.log"
+done
 cargo build --release --locked -p hp2-game
 echo "$CARGO_TARGET_DIR/release/hp2_game_rust"

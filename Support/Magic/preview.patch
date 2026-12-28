@@ -1,0 +1,151 @@
+diff --git a/crates/hp2-engine/src/render_actor_lod_provider.rs b/crates/hp2-engine/src/render_actor_lod_provider.rs
+index d6e331c..08d4294 100644
+--- a/crates/hp2-engine/src/render_actor_lod_provider.rs
++++ b/crates/hp2-engine/src/render_actor_lod_provider.rs
+@@ -715,14 +715,14 @@ impl LodDrawOps for CoreLodDrawOps<'_> {
+                     actor.anim_sequence, actor.anim_frame.to_bits(), actor.tween_alpha.to_bits());
+             }
+             let mut get_frame = || unsafe {
+-                crate::skeletal::get_frame(
++                crate::skeletal::get_frame_impl(
+                     &host,
+                     self.mesh.cast::<USkeletalMesh>(),
+                     allocation.data.cast(),
+                     mem::size_of::<FTransTexture>() as i32,
+                     coords,
+                     self.actor,
+-                    &mut requested,
++                    &mut requested, true,
+                 )
+             };
+             let result = if let Some(trace) = self.trace {
+diff --git a/crates/hp2-engine/src/render_actor_particle_provider.rs b/crates/hp2-engine/src/render_actor_particle_provider.rs
+index 9cf8009..90d127d 100644
+--- a/crates/hp2-engine/src/render_actor_particle_provider.rs
++++ b/crates/hp2-engine/src/render_actor_particle_provider.rs
+@@ -518,6 +518,21 @@ impl ParticleRenderOps for CoreParticleOps<'_> {
+             let clocks = self.clocks.get();
+             self.clocks.set([clocks[0], clocks[1], hp2_core::unix_clock::cycles()]);
+         }
++        #[cfg(feature = "renderer-wgpu")]
++        let _spell_scope = if hp2_wgpu::spell_fx::enabled() {
++            use hp2_abi::engine::generated::{ULevel, UObject};
++            // The live emitter owns both the class and level during this call.
++            let actor = unsafe { &(*self.fx).base };
++            let class = unsafe { (*self.fx.cast::<UObject>()).class };
++            let level = actor.x_level.cast::<ULevel>();
++            if class.is_null() || level.is_null() { None } else {
++                let name = self.remember(unsafe { self.access.object_path_text(class.cast()) })?;
++                let name: String = name.into_iter().take_while(|&c| c != 0).filter_map(char::from_u32).collect();
++                let clock = i64::from_ne_bytes(unsafe { (*level).time_seconds });
++                let seconds = crate::lev_tic::ftime_get_float(clock.rem_euclid(4096_i64 << 32));
++                Some(hp2_wgpu::spell_fx::enter(&name, seconds))
++            }
++        } else { None };
+         let result = unsafe {
+             crate::render_device_owner::draw_triangles(
+                 self.access,
+diff --git a/crates/hp2-engine/src/render_device_owner.rs b/crates/hp2-engine/src/render_device_owner.rs
+index 344090a..6dd52b5 100644
+--- a/crates/hp2-engine/src/render_device_owner.rs
++++ b/crates/hp2-engine/src/render_device_owner.rs
+@@ -3363,7 +3363,7 @@ impl CorePolicy<'_> {
+                     let info=c.info;
+                     let (u_scale,v_scale,texture)=unsafe{((*info).u_scale,(*info).v_scale,(*info).texture.cast::<UTexture>())};
+                     let (alpha,diffuse)=if texture.is_null(){(None,None)}else{(Some(c.texture_alpha),Some(c.diffuse))};
+-                    resources.loop_state.queue_triangles(hp2_wgpu::TrianglesDrawRequest{cache_id:c.cache_id,poly_flags:c.poly_flags,u_scale,v_scale,texture_alpha:alpha,diffuse},&c.vertices);
++                    resources.loop_state.queue_actor_triangles(created, hp2_wgpu::TrianglesDrawRequest{cache_id:c.cache_id,poly_flags:c.poly_flags,u_scale,v_scale,texture_alpha:alpha,diffuse},&c.vertices);
+                 }
+                 hp2_wgpu::driver_policy::Hp2WgpuDriverAction::DrawTile=>{
+                     let info=c.info;let (u_scale,v_scale,texture)=unsafe{((*info).u_scale,(*info).v_scale,(*info).texture.cast::<UTexture>())};
+diff --git a/crates/hp2-engine/src/skeletal.rs b/crates/hp2-engine/src/skeletal.rs
+index d3d1d56..1ac8888 100644
+--- a/crates/hp2-engine/src/skeletal.rs
++++ b/crates/hp2-engine/src/skeletal.rs
+@@ -1162,6 +1162,19 @@ pub unsafe fn get_frame<H: SkelHost>(
+     coords: FCoords,
+     owner: *mut AActor,
+     lod: *mut i32,
++) -> SkelResult<()> {
++    // SAFETY: forward the documented pointer contracts without visual changes.
++    unsafe { get_frame_impl(host, this, result, size, coords, owner, lod, false) }
++}
++
++#[path = "pose.rs"]
++mod pose;
++
++/// Same live mesh, actor and destination requirements as get_frame.
++/// Only the visible LOD draw opts in, never bone/particle queries.
++pub(crate) unsafe fn get_frame_impl<H: SkelHost>(
++    host: &H, this: *mut USkeletalMesh, result: *mut u8, size: i32,
++    coords: FCoords, owner: *mut AActor, lod: *mut i32, visual: bool,
+ ) -> SkelResult<()> {
+     unsafe {
+         let anim_owner = if (*owner).b_anim_by_owner() && !(*owner).owner.is_null() {
+@@ -1182,6 +1195,21 @@ pub unsafe fn get_frame<H: SkelHost>(
+             let vcount = usize::try_from(vertex_num).unwrap_or(0);
+             let n = (*this).ref_skeleton.num as usize;
+ 
++            // Work on local rotations in a private buffer before composing the
++            // bone hierarchy. The simulation keeps its original cached places.
++            let level = (*anim_owner).x_level.cast::<hp2_abi::engine::generated::ULevel>();
++            let displayed = if visual && pose::enabled() && !level.is_null() && (3..=512).contains(&n) {
++                let clock = i64::from_ne_bytes((*level).time_seconds);
++                let seconds = crate::lev_tic::ftime_get_float(clock.rem_euclid(4096_i64 << 32));
++                let mut bones: Vec<_> = (0..n).map(|i| place_of(&*cached_place(frame, i))).collect();
++                pose::smooth((anim_owner as usize, this as usize, (*anim_owner).index), seconds, &mut bones);
++                Some(bones)
++            } else { None };
++            let local = |i: usize| match &displayed {
++                Some(bones) => bones[i],
++                None => place_of(&*cached_place(frame, i)),
++            };
++
+             // SpaceBases: bone-space to mesh-space coords, parents before children.
+             host.with_bases(n, |bases| {
+                 if n > 0 {
+@@ -1195,7 +1223,7 @@ pub unsafe fn get_frame<H: SkelHost>(
+                         check_failed(host, c"Parent != s")?;
+                     }
+                     let pb = bases.offset(parent as isize).read();
+-                    let mut c = coords_from_place(place_of(&*cached_place(frame, s)));
++                    let mut c = coords_from_place(local(s));
+                     coords::div_coords(&mut c, &pb);
+                     bases.add(s).write(c);
+                 }
+diff --git a/crates/hp2-wgpu/src/draw.rs b/crates/hp2-wgpu/src/draw.rs
+index e080895..6414a59 100644
+--- a/crates/hp2-wgpu/src/draw.rs
++++ b/crates/hp2-wgpu/src/draw.rs
+@@ -95,6 +95,8 @@ pub(crate) const MAX_DRAWS: usize = 128;
+ fn draw_shader(source: &'static str) -> wgpu::ShaderSource<'static> {
+     #[cfg(target_os = "emscripten")]
+     let source = source.replace("const MAX_DRAWS: u32 = 256u;", &format!("const MAX_DRAWS: u32 = {MAX_DRAWS}u;"));
++    #[cfg(not(target_os = "emscripten"))]
++    let source = detail_source(source);
+     wgpu::ShaderSource::Wgsl(source.into())
+ }
+ 
+@@ -4622,3 +4624,12 @@ mod tests {
+         readback([[255, 0, 0, 255], [0, 255, 0, 255], [0, 255, 0, 255]]);
+     }
+ }
++
++fn detail_source(source: &'static str) -> std::borrow::Cow<'static, str> {
++    if std::env::var("HP2_MATERIAL_DETAIL").as_deref() == Ok("0") {
++        source.replace("material_detail(diffuse_texture, diffuse_sampler, in.tex_coords, draw_flags)",
++                       "textureSample(diffuse_texture, diffuse_sampler, in.tex_coords)").into()
++    } else {
++        source.into()
++    }
++}
+diff --git a/crates/hp2-wgpu/src/lib.rs b/crates/hp2-wgpu/src/lib.rs
+index 8a8685f..b9aa184 100644
+--- a/crates/hp2-wgpu/src/lib.rs
++++ b/crates/hp2-wgpu/src/lib.rs
+@@ -9583,3 +9583,5 @@ fn f(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
+         );
+     }
+ }
++
++pub mod spell_fx;

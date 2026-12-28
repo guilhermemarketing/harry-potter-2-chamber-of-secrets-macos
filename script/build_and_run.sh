@@ -64,6 +64,11 @@ if [[ "$version" == 0.2.1 ]]; then
     mkdir -p "$helper/Contents/Frameworks"
     cp "$stock/Frameworks/libopenal.1.dylib" "$helper/Contents/Frameworks/"
     codesign --force --sign - "$helper/Contents/Frameworks/libopenal.1.dylib"
+    if [[ -n "${HP2_LEGACY_NOTICES:-}" ]]; then
+        for f in NOTICE.md RUNTIME-LICENSES.txt SDL2-LICENSE.txt vgmstream-COPYING OpenAL-{COPYING,BSD-3Clause,LICENSE-pffft} objc2-0.6.5-LICENSE.md; do
+            cp "$HP2_LEGACY_NOTICES/$f" "$helper/Contents/Resources/licenses/"
+        done
+    fi
 fi
 if [[ "$version" != 0.2.1 || -d "$stock/Resources/licenses" ]]; then
     for f in NOTICE.md RUNTIME-LICENSES.txt sadie_h14_LICENSE.txt sadie_h14_provenance.txt; do

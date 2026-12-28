@@ -16,11 +16,11 @@ Play the 2002 PC game on an **Apple Silicon Mac running macOS 15 or later**. Thi
 
 The launcher checks your Mac’s primary language each time it opens. It uses **Brazilian Portuguese** for all variants of Portuguese and **English** for every other language. This setting only affects the launcher.
 
-Switch **Sharpen textures** on or off, then click **Play**. Quit the game and reopen the launcher to change modes.
+**Updating from v1.1.0?** Quit the game and launcher. Download `HP2-Launcher-macOS-arm64.zip` and replace only the launcher in `/Applications`. Keep your original engine, imported files and saves. Avoid **Uninstall** when updating.
 
-| Original textures | Sharpening enabled |
-| :---: | :---: |
-| [![Launcher with texture sharpening switched off](docs/capturas/launcher-original-en.png)](docs/capturas/launcher-original-en.png?raw=true) | [![Launcher with texture sharpening switched on](docs/capturas/launcher-filtro-en.png)](docs/capturas/launcher-filtro-en.png?raw=true) |
+**Spell effects** and **Smooth character motion** start off. Enable either one before clicking **Play**. Quit the game to change settings. The screenshot shows both mods enabled.
+
+![Launcher with both visual mods enabled](docs/capturas/launcher-en-US.png)
 
 ## Texture comparison
 
@@ -49,7 +49,7 @@ The [WGSL shader patch](Support/nitidez.patch) samples neighboring texels to bri
 | Launcher control | What it does |
 | --- | --- |
 | Sharpen textures · On | Starts the bundled engine with the sharpening filter. |
-| Sharpen textures · Off | Starts the original engine at `~/Applications/HarryPotter2.app`. |
+| All three switches off | Starts the original engine at `~/Applications/HarryPotter2.app`. |
 | Return to game | Brings the running game to the foreground. |
 | Saved games | Opens the save folder in Finder. |
 | Uninstall | Asks for confirmation before moving the launcher, the original app and `Data/Retail` to the Trash. Disabled while the game is running. |
@@ -81,9 +81,15 @@ The [engine build script](script/build_engine.sh) verifies the [pinned revision]
 
 ## Portable builds and compatibility
 
-**Optional effects for v0.2.1.** The [visual mod](Support/Magic/README.md) adds animated spell particles and optional pose smoothing for 3D characters. Each switch starts off and works independently of texture sharpening. These controls require a helper built with the mod.
+All three [downloads](https://github.com/guilhermemarketing/harry-potter-2-chamber-of-secrets-macos/releases/tag/v1.2.0) include the [visual mods](Support/Magic/README.md). Use the ZIP that matches your original engine and folder layout. Back up `User` before switching editions.
 
-These options are in the source tree after v1.1.0. The regular build still uses your Mac account and opens the game menu. Each option can be enabled separately.
+| ZIP | Original engine | Startup |
+| --- | --- | --- |
+| `HP2-Launcher-macOS-arm64.zip` | December 24 preview | Game menu |
+| `HP2-Launcher-0.2.1-macOS-arm64.zip` | [v0.2.1](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc/releases/tag/v0.2.1) in `~/Applications` | Direct campaign |
+| `HP2-Launcher-Portable-0.2.1-macOS-arm64.zip` | v0.2.1 in the folder layout below | Direct campaign |
+
+The first two use your Mac account. The portable ZIP goes beside the two folders below. Source builds can set these options independently.
 
 - `HP2_PORTABLE=1` treats the folder containing the launcher as the game's home. It sets `HOME` only for the engine process. Automatic uninstall is disabled.
 - `HP2_DIRECT_CAMPAIGN=1` bypasses the start menu. **Continue** loads the most recently modified nonempty `User/Save/SaveN.usa` file. Ties go to the lower slot. **Play** starts at `PrivetDr.unr` if no eligible file exists. Back up your saves first. The launcher checks filenames and sizes, not the contents of a save.
@@ -119,7 +125,7 @@ This independent project is unaffiliated with EA or Warner Bros. The game and fr
 
 ## Português (Brasil)
 
-[English](#harry-potter-and-the-chamber-of-secrets-for-macos) · **Português (Brasil)** · [Histórico de alterações](CHANGELOG.md#ainda-sem-release) · [Modo portátil](#modo-portátil-e-compatibilidade)
+[English](#harry-potter-and-the-chamber-of-secrets-for-macos) · **Português (Brasil)** · [Histórico de alterações](CHANGELOG.md#v120-em-português) · [Modo portátil](#modo-portátil-e-compatibilidade)
 
 ### Harry Potter e a Câmara Secreta para macOS
 
@@ -133,11 +139,11 @@ Launcher bilíngue para o jogo de PC de 2002, com um filtro opcional que realça
 
 A cada abertura, o launcher verifica o idioma principal do Mac. Se for qualquer variante do português, inclusive o de Portugal, a interface abre em **português do Brasil**. Em todos os outros idiomas, abre em **inglês**. Essa escolha vale só para o launcher.
 
-Escolha o visual em **Realçar texturas** antes de clicar em **Jogar**. Os dois modos usam as mesmas partidas salvas.
+**Atualizando da v1.1.0?** Feche o jogo e o launcher. Baixe `HP2-Launcher-macOS-arm64.zip` e substitua somente o launcher em `/Applications`. Mantenha o motor, a importação e os saves. Evite **Desinstalar** durante a atualização.
 
-| Texturas originais | Realçar texturas |
-| :---: | :---: |
-| [![Launcher com a opção Realçar texturas desligada](docs/capturas/launcher-original.png)](docs/capturas/launcher-original.png?raw=true) | [![Launcher com a opção Realçar texturas ligada](docs/capturas/launcher-filtro.png)](docs/capturas/launcher-filtro.png?raw=true) |
+**Efeitos de magia** e **Suavizar movimentos** vêm desligados. Ative as opções desejadas antes de clicar em **Jogar**. Feche o jogo para alterar os controles. A imagem mostra os dois mods ligados.
+
+![Launcher com os dois mods ativados](docs/capturas/launcher-pt-BR.png)
 
 ### Comparativo de texturas
 
@@ -164,7 +170,7 @@ O [patch WGSL](Support/nitidez.patch) usa as amostras vizinhas de cada textura p
 | Opção | Comportamento |
 | --- | --- |
 | Realçar texturas ligado | Abre o motor com o filtro incorporado ao launcher. |
-| Realçar texturas desligado | Abre o motor original de `~/Applications/HarryPotter2.app`. |
+| Três opções desligadas | Abre o motor original de `~/Applications/HarryPotter2.app`. |
 | Voltar ao jogo | Traz a partida já aberta para frente. |
 | Partidas salvas | Abre a pasta de progresso no Finder. |
 | Desinstalar | Pede confirmação antes de mover o launcher, o app original e a pasta de dados `Data/Retail` para a Lixeira. Fica indisponível durante o jogo. |
@@ -192,9 +198,15 @@ O [script do motor](script/build_engine.sh) confere a [revisão exata](https://g
 
 ### Modo portátil e compatibilidade
 
-**Efeitos opcionais na v0.2.1.** O [mod visual](Support/Magic/README.md) acrescenta partículas animadas às magias e suavização de poses aos personagens 3D. Os dois controles vêm desligados, funcionam independentemente da nitidez e só aparecem no launcher compilado com o mod.
+Os três [downloads](https://github.com/guilhermemarketing/harry-potter-2-chamber-of-secrets-macos/releases/tag/v1.2.0) incluem os [mods visuais](Support/Magic/README.md). Escolha o ZIP conforme o motor e as pastas da sua instalação. Faça uma cópia da pasta `User` antes de trocar de edição.
 
-Estas opções estão no código posterior à v1.1.0. A compilação padrão continua usando a pasta do usuário e o menu do jogo. Você pode ativar cada opção separadamente.
+| ZIP | Motor original | Abertura |
+| --- | --- | --- |
+| `HP2-Launcher-macOS-arm64.zip` | Prévia de 24 de dezembro | Menu do jogo |
+| `HP2-Launcher-0.2.1-macOS-arm64.zip` | [v0.2.1](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc/releases/tag/v0.2.1) em `~/Applications` | Campanha direta |
+| `HP2-Launcher-Portable-0.2.1-macOS-arm64.zip` | v0.2.1 no disco do jogo | Campanha direta |
+
+As duas primeiras versões usam a pasta do seu usuário no Mac. A portátil fica ao lado das pastas `Applications` e `Library` do jogo. Ao compilar, você pode escolher cada opção separadamente.
 
 - `HP2_PORTABLE=1` usa a pasta do launcher como raiz do jogo. Só o processo do motor recebe o novo `HOME`. A desinstalação automática fica desativada.
 - `HP2_DIRECT_CAMPAIGN=1` pula o menu inicial. **Continuar** carrega o arquivo não vazio `User/Save/SaveN.usa` modificado mais recentemente. Em caso de empate, vale o menor número. Sem partida elegível, **Jogar** abre `PrivetDr.unr`. Faça um backup antes de usar. A seleção verifica nomes e tamanhos, sem validar o conteúdo do save.
