@@ -1,5 +1,11 @@
 # Harry Potter 2 para macOS
 
+## 28/12/2026 — Partículas e poses no motor v0.2.1
+
+O mesmo material de brilho pode aparecer em classes diferentes. Identifique o emissor antes de acrescentar uma camada de luz. Na partida testada, a varinha usou `HPParticle.LumosLightFX` e a mira ativou `HPParticle.Skurge_fly`. A chuva usou `RainBasic` e partículas genéricas. O teste com `HP2_FX_TRACE=1` confirmou o envio de Wand, Orb e Impact para a GPU. Isso não comprova que cada feitiço atingiu um alvo.
+
+Em um save, o relógio de ponto flutuante de LevelInfo ficou em 1079865500 durante a reprodução dos comandos. Para animar os efeitos e medir intervalos de poses, use os ticks de ULevel antes de converter para segundos. A suavização opera em uma cópia das rotações locais no desenho da malha. Mantenha a raiz e as consultas de ossos do jogo fora do filtro. Veja o [guia do mod](../Support/Magic/README.md).
+
 ## 28/12/2026 — Menu em tela cheia no iMac
 
 Na v0.2.1, o log registrou várias chamadas a `OpenBook INGAME` mesmo quando o menu parecia travado. O perfil indicava tela cheia exclusiva em 3440 × 1440 e `GUIScale=3`. A causa exata ficou em aberto. Em janela de 1440 × 1080, com `GUIScale=1` e `RenderScale=1.5`, a captura mostrou o menu inteiro e o segundo Esc fechou o livro.

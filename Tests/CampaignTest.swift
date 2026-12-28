@@ -29,6 +29,22 @@ struct CampaignTest {
         try plist.write(to: info)
         precondition(normal.home == home && normal.gameEnvironment.isEmpty)
         precondition(portable.home.path == apps.path && portable.gameEnvironment == ["HOME": apps.path])
+        for bits in 0..<8 {
+            let detail = bits & 1 != 0, fx = bits & 2 != 0, smooth = bits & 4 != 0
+            let visual = VisualOptions(detail: detail, magic: fx, smoothing: smooth, available: true)
+            let env = visual.environment(for: portable)
+            precondition(visual.needsHelper == (bits != 0))
+            precondition(env["HOME"] == apps.path)
+            if bits == 0 { precondition(env == portable.gameEnvironment) }
+            else {
+                precondition(env["HP2_SPELL_FX"] == (fx ? "1" : "0"))
+                precondition(env["HP2_SMOOTH_POSE"] == (smooth ? "1" : "0"))
+                precondition(env["HP2_MATERIAL_DETAIL"] == (detail ? "1" : "0"))
+            }
+            let old = VisualOptions(detail: detail, magic: fx, smoothing: smooth, available: false)
+            precondition(old.needsHelper == detail && !old.magic && !old.smoothing)
+        }
+        print("OK • all eight visual combinations, legacy helpers and external storage")
         rejected { _ = try portable.removalPlan() }
         try expect(normal, [])
         try expect(portable, [])

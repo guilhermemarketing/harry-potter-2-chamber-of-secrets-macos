@@ -37,6 +37,9 @@ contents="$app/Contents"
 helper="$contents/Helpers/HP2Nitido.app"
 mkdir -p "$contents"/{MacOS,Resources} "$helper/Contents"/{MacOS,Resources/fonts,Resources/licenses}
 cp Support/Info.plist "$contents/"
+if LC_ALL=C grep -aq 'HP2_SPELL_FX' "$engine" && LC_ALL=C grep -aq 'HP2_SMOOTH_POSE' "$engine" && LC_ALL=C grep -aq 'HP2_MATERIAL_DETAIL' "$engine"; then
+    plutil -insert HP2VisualMods -bool YES "$contents/Info.plist"
+fi
 if [[ "$portable" == 1 ]]; then plutil -insert HP2Portable -bool YES "$contents/Info.plist"; fi
 if [[ "$direct" == 1 ]]; then plutil -insert HP2DirectCampaign -bool YES "$contents/Info.plist"; fi
 swiftc -module-cache-path "$cache" -target arm64-apple-macosx15.0 -O -parse-as-library App/*.swift Services/*.swift Views/*.swift -o "$contents/MacOS/HP2Iniciar"
@@ -72,7 +75,7 @@ plutil -replace CFBundleIdentifier -string local.guilherme.hp2.nitido "$helper/C
 plutil -replace CFBundleName -string HP2Nitido "$helper/Contents/Info.plist"
 plutil -replace CFBundleDisplayName -string "Harry Potter 2" "$helper/Contents/Info.plist"
 cp Support/LEIA-ME.txt "$contents/Resources/"
-/usr/bin/zip -Xq "$contents/Resources/Codigo.zip" README.md CHANGELOG.md .gitignore .gitattributes App/*.swift Services/*.swift Views/*.swift Support/{Icon.swift,Info.plist,HP2-MIT.txt,LEIA-ME.txt,nitidez.patch} Tests/*.swift docs/icon.png docs/bugs-aprendizados.md script/*.sh .codex/environments/environment.toml
+/usr/bin/zip -Xq "$contents/Resources/Codigo.zip" README.md CHANGELOG.md .gitignore .gitattributes App/*.swift Services/*.swift Views/*.swift Support/{Icon.swift,Info.plist,HP2-MIT.txt,LEIA-ME.txt,nitidez.patch} Support/Magic/* Tests/*.swift docs/icon.png docs/bugs-aprendizados.md script/*.sh .codex/environments/environment.toml
 codesign --force --sign - "$helper"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict --verbose=1 "$app"

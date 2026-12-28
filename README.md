@@ -81,6 +81,8 @@ The [engine build script](script/build_engine.sh) verifies the [pinned revision]
 
 ## Portable builds and compatibility
 
+**Optional effects for v0.2.1.** The [visual mod](Support/Magic/README.md) adds animated spell particles and optional pose smoothing for 3D characters. Each switch starts off and works independently of texture sharpening. These controls require a helper built with the mod.
+
 These options are in the source tree after v1.1.0. The regular build still uses your Mac account and opens the game menu. Each option can be enabled separately.
 
 - `HP2_PORTABLE=1` treats the folder containing the launcher as the game's home. It sets `HOME` only for the engine process. Automatic uninstall is disabled.
@@ -189,6 +191,8 @@ O aplicativo sai em `dist/Harry Potter 2 PT-BR.app`. O build usa dois trabalhos 
 O [script do motor](script/build_engine.sh) confere a [revisão exata](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc/commit/b799437e143908c0ab05b1545b640e62d84fb321), aplica o patch e testa os shaders. Os [testes de idioma](Tests/LanguageTest.swift) verificam as variantes de português e o uso do inglês nos demais casos. Os [testes do launcher](Tests/RemovalTest.swift) usam uma instalação fictícia para verificar os caminhos e a preservação das partidas. Veja também as [medições locais](docs/bugs-aprendizados.md).
 
 ### Modo portátil e compatibilidade
+
+**Efeitos opcionais na v0.2.1.** O [mod visual](Support/Magic/README.md) acrescenta partículas animadas às magias e suavização de poses aos personagens 3D. Os dois controles vêm desligados, funcionam independentemente da nitidez e só aparecem no launcher compilado com o mod.
 
 Estas opções estão no código posterior à v1.1.0. A compilação padrão continua usando a pasta do usuário e o menu do jogo. Você pode ativar cada opção separadamente.
 

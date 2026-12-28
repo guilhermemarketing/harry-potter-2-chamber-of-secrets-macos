@@ -11,6 +11,8 @@ final class WindowState: ObservableObject {
 
 struct LauncherView: View {
     @AppStorage("detail") private var detail = true
+    @AppStorage("spellFX") private var magic = false
+    @AppStorage("smoothPose") private var smoothing = false
     @StateObject private var ui = WindowState()
     private let files = Installation.current
     private let language = LauncherLanguage.current
@@ -29,16 +31,11 @@ struct LauncherView: View {
         VStack(spacing:0) {
             Night().frame(height:194)
             VStack(spacing:20) {
-                Toggle(isOn:$detail) {
-                    VStack(alignment:.leading,spacing:5) {
-                        Text(language.sharpen).font(.system(size:16,weight:.semibold))
-                        Text(ui.inGame ? language.quitToSwitch : detail ? language.filterOn : language.filterOff)
-                            .font(.system(size:13)).foregroundStyle(.white.opacity(0.72))
-                    }.frame(maxWidth:.infinity,alignment:.leading)
+                option($detail, language.sharpen, detail ? language.filterOn : language.filterOff)
+                if VisualOptions.available {
+                    option($magic, language.magic, language.magicHelp)
+                    option($smoothing, language.smoothing, language.smoothingHelp)
                 }
-                .toggleStyle(.switch)
-                .tint(Color(red:0.11,green:0.59,blue:0.51))
-                .disabled(ui.busy || ui.inGame)
                 Button(action:play) {
                     HStack(spacing:9) {
                         Image(systemName:"play.fill").font(.system(size:14)).accessibilityHidden(true)
@@ -81,6 +78,20 @@ struct LauncherView: View {
             Button("OK",role:.cancel) {}
         } message: { Text(ui.errorText ?? "") }
     }
+    private func option(_ state: Binding<Bool>, _ title: String, _ help: String) -> some View {
+        Toggle(isOn: state) {
+            VStack(alignment: .leading, spacing: 5) {
+                Text(title).font(.system(size: 16, weight: .semibold))
+                Text(ui.inGame ? language.quitToSwitch : help)
+                    .font(.system(size: 13)).foregroundStyle(.white.opacity(0.72))
+                    .fixedSize(horizontal: false, vertical: true)
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .toggleStyle(.switch)
+        .tint(Color(red: 0.11, green: 0.59, blue: 0.51))
+        .disabled(ui.busy || ui.inGame)
+    }
+
     private func revealSaves() {
         let path = FileManager.default.fileExists(atPath:files.saves.path) ? files.saves : files.support.appendingPathComponent("User")
         if !NSWorkspace.shared.open(path) {ui.errorText = language.missingSaves}
@@ -94,10 +105,12 @@ struct LauncherView: View {
             return
         }
         do {
-            let target = try files.game(detail:detail)
+            let options = VisualOptions(detail: detail, magic: magic, smoothing: smoothing)
+            let target = try files.game(detail: options.needsHelper)
             let config = NSWorkspace.OpenConfiguration()
             config.arguments = try files.launchArguments()
-            if files.portable { config.environment = files.gameEnvironment }
+            let environment = options.environment(for: files)
+            if !environment.isEmpty { config.environment = environment }
             ui.busy = true
             config.activates = true
             NSWorkspace.shared.openApplication(at:target,configuration:config) { app,error in

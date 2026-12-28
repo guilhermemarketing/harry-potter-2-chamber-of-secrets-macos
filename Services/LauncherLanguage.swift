@@ -27,6 +27,10 @@ enum LauncherLanguage {
     }
     var opening: String { text("Opening…", "Abrindo…") }
     var resume: String { text("Return to game", "Voltar ao jogo") }
+    var magic: String { text("Spell effects", "Efeitos de magia") }
+    var magicHelp: String { text("Animated wand light, projectiles and impacts.", "Luz da varinha, projéteis e impactos animados.") }
+    var smoothing: String { text("Smooth character motion", "Suavizar movimentos") }
+    var smoothingHelp: String { text("Soften pose changes without slowing play.", "Suaviza as poses sem mudar a velocidade do jogo.") }
     var sharpen: String { text("Sharpen textures", "Realçar texturas") }
     var filterOn: String { text("Sharper scenery and objects.", "Mais nitidez nos cenários e objetos.") }
     var filterOff: String { text("Original textures, no filter.", "Texturas originais, sem filtro.") }

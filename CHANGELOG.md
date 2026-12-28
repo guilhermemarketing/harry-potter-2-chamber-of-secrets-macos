@@ -6,6 +6,15 @@
 
 ### 2026-12-28
 
+#### Optional visual mods for engine v0.2.1
+
+- **Spell effects** adds a pulsing wand light, orbiting sparks, spirals and expanding rings to supported spell emitters. The [mod files](Support/Magic/) include three original sprites and their generation prompts.
+- **Smooth character motion** softens transitions between skeletal poses at render time. It preserves root movement and gameplay timing. The 16 ms filter may introduce a slight visual delay.
+- Both switches default to off and work independently of texture sharpening. They appear only when the launcher includes a compatible helper. Follow the [build guide](Support/Magic/README.md) to enable them in a source build.
+- Tests cover all eight switch combinations, sprite loading, shaders and pose transitions. A 150-frame run at 1440 × 1080 verified walking and aiming on an Apple M4. Individual spell impacts still need testing across the campaign.
+
+#### Storage and startup
+
 - Added optional portable storage. Both engines use the game folder beside the launcher, even on drives with spaces in their names. The launcher checks absolute save paths and disables automatic removal in portable builds.
 - Added optional direct campaign startup for editions that close the opening menu. **Continue** loads the most recently modified nonempty `SaveN.usa`. **Play** opens `PrivetDr.unr` when no eligible slot exists.
 - Added packaging support for an existing filtered v0.2.1 binary and its matching OpenAL library. The default build still targets the December 24 preview.
@@ -14,6 +23,15 @@
 ## Ainda sem release
 
 ### 28/12/2026
+
+#### Mods visuais opcionais para o motor v0.2.1
+
+- **Efeitos de magia** acrescenta luz pulsante na varinha, faíscas em órbita, espirais e ondas de luz nas magias compatíveis. A [pasta do mod](Support/Magic/) inclui três sprites originais e os prompts de geração.
+- **Suavizar movimentos** suaviza as transições entre poses dos personagens 3D durante a renderização. O deslocamento e o ritmo do jogo permanecem iguais. O filtro de 16 ms pode causar um pequeno atraso visual.
+- Os dois controles vêm desligados e funcionam independentemente da nitidez. Eles aparecem apenas quando o launcher inclui um motor auxiliar compatível. O [guia de compilação](Support/Magic/README.md) explica como gerar essa versão.
+- Os testes cobrem as oito combinações dos controles, o carregamento dos sprites, os shaders e as transições entre poses. O teste de 150 quadros em 1440 × 1080 no Apple M4 verificou caminhada e mira. Ainda falta conferir os impactos de cada feitiço ao longo da campanha.
+
+#### Armazenamento e abertura do jogo
 
 - O modo portátil opcional mantém os dados e as partidas na pasta do launcher nos dois modos de textura. Ele verifica caminhos absolutos de saves e desativa a desinstalação automática.
 - A abertura direta da campanha é opcional para edições em que o menu inicial fecha sozinho. **Continuar** carrega o arquivo `SaveN.usa` não vazio modificado mais recentemente. Sem uma partida elegível, **Jogar** abre `PrivetDr.unr`.
