@@ -6,9 +6,26 @@
 
 Launcher em português para o jogo de PC de 2002, com um filtro opcional que realça os detalhes dos cenários e objetos. Feito em SwiftUI para **Mac com Apple Silicon e macOS 15 ou posterior**. O motor nativo [hp2](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc) renderiza o jogo com wgpu e Metal.
 
-[**Baixar o launcher com o filtro**](https://github.com/guilhermemarketing/harry-potter-2-chamber-of-secrets-macos/releases/latest) · [Como compilar](#compilar-a-partir-do-código) · [Código do filtro](Support/nitidez.patch)
+[**Baixar o launcher**](https://github.com/guilhermemarketing/harry-potter-2-chamber-of-secrets-macos/releases/latest) · [Comparar texturas](#comparativo-de-texturas) · [Instalar](#instalar) · [Como compilar](#compilar-a-partir-do-código) · [Código do filtro](Support/nitidez.patch)
 
 > **Você precisa de uma cópia própria do jogo de PC.** O download contém o launcher e o motor com o filtro. Os mapas, texturas, músicas, vozes, executáveis de Windows e partidas do jogo ficam fora deste projeto.
+
+## Launcher
+
+Escolha o visual em **Realçar texturas** antes de clicar em **Jogar**. Os dois modos usam as mesmas partidas salvas.
+
+| Texturas originais | Realçar texturas |
+| :---: | :---: |
+| [![Launcher com a opção Realçar texturas desligada](docs/capturas/launcher-original.png)](docs/capturas/launcher-original.png?raw=true) | [![Launcher com a opção Realçar texturas ligada](docs/capturas/launcher-filtro.png)](docs/capturas/launcher-filtro.png?raw=true) |
+
+## Comparativo de texturas
+
+Observe o piso azul entre as tochas e, na segunda cena, os relevos e as juntas entre as pedras do muro. Cada par mostra o mesmo quadro a **800 × 600**, com a mesma câmera e iluminação. Clique nas imagens para abrir em tamanho original.
+
+| Sem filtro | Com filtro |
+| :---: | :---: |
+| [![Corredor das tochas com o piso de pedra original](docs/capturas/corredor-original.png)](docs/capturas/corredor-original.png?raw=true) | [![Mesmo corredor com o relevo do piso e das paredes realçado](docs/capturas/corredor-filtro.png)](docs/capturas/corredor-filtro.png?raw=true) |
+| [![Muro do pátio visto de perto, sem filtro](docs/capturas/muro-original.png)](docs/capturas/muro-original.png?raw=true) | [![Mesmo muro com os contornos e a textura das pedras realçados](docs/capturas/muro-filtro.png)](docs/capturas/muro-filtro.png?raw=true) |
 
 ## Instalar
 
