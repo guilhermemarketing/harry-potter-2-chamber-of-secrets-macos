@@ -4,7 +4,7 @@
 
 # Harry Potter and the Chamber of Secrets for macOS
 
-**English** · [Português (Brasil)](#português-brasil)
+**English** · [Português (Brasil)](#português-brasil) · [Changelog](CHANGELOG.md) · [Portable builds](#portable-builds-and-compatibility)
 
 Play the 2002 PC game on an **Apple Silicon Mac running macOS 15 or later**. This SwiftUI launcher lets you switch between the original textures and a sharper look while keeping the same saves. It uses the [native hp2 engine](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc), which renders through wgpu and Metal.
 
@@ -79,6 +79,36 @@ The app is built at `dist/Harry Potter 2 PT-BR.app`. The engine build uses two p
 
 The [engine build script](script/build_engine.sh) verifies the [pinned revision](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc/commit/b799437e143908c0ab05b1545b640e62d84fb321), applies the patch and tests the shaders. The [language tests](Tests/LanguageTest.swift) check Portuguese variants and the English fallback. The [launcher tests](Tests/RemovalTest.swift) use a mock installation to check paths and verify that saved games survive removal. See the [local performance measurements in Portuguese](docs/bugs-aprendizados.md).
 
+## Portable builds and compatibility
+
+These options are in the source tree after v1.1.0. The regular build still uses your Mac account and opens the game menu. Each option can be enabled separately.
+
+- `HP2_PORTABLE=1` treats the folder containing the launcher as the game's home. It sets `HOME` only for the engine process. Automatic uninstall is disabled.
+- `HP2_DIRECT_CAMPAIGN=1` bypasses the start menu. **Continue** loads the most recently modified nonempty `User/Save/SaveN.usa` file. Ties go to the lower slot. **Play** starts at `PrivetDr.unr` if no eligible file exists. Back up your saves first. The launcher checks filenames and sizes, not the contents of a save.
+- `HP2_STOCK_APP` points the build script at an original engine app outside `~/Applications`. The path is used only at build time.
+
+For an already imported game, use this layout on a writable drive. Replace the example root with your own folder.
+
+```text
+HP2/
+  Harry Potter 2 PT-BR.app
+  Applications/HarryPotter2.app
+  Library/Application Support/Harry Potter 2/
+    Data/Retail/
+    User/Save/
+```
+
+```sh
+root="/Volumes/Games/HP2"
+HP2_STOCK_APP="$root/Applications/HarryPotter2.app" HP2_PORTABLE=1 HP2_DIRECT_CAMPAIGN=1 ./script/build_and_run.sh --build-only
+```
+
+Copy the launcher from `dist` into that root. The build does not import or move data. If you moved a profile, check the absolute `SavePath` and `Paths=…/*.usa` lines in the copy of `User/HP.ini`. Both should point into this drive's `User/Save` folder. Quit any running game before switching installations.
+
+**Legacy engine.** One Brazilian edition passed import checks but failed to load Entry in the December 24 preview. Direct startup alone cannot fix that compatibility issue. For v0.2.1, also set `HP2_BINARY` to an existing filtered executable from the matching [engine revision](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc/commit/1055e4d9e91e7abaebd6b879172aecab8e8051e1). The build bundles OpenAL from that app. The standard engine script still builds the preview.
+
+**In-game menu.** If fullscreen distorts the menu, quit the game and back up `User/HP.ini`. Try the [tested window settings](docs/bugs-aprendizados.md#windowed) if your screen fits a 1440 × 1080 window. The filter sharpens existing textures. It cannot add detail absent from the original artwork.
+
 ## Credits
 
 This independent project is unaffiliated with EA or Warner Bros. The game and franchise names belong to their respective owners. The hp2 engine code is covered by the [upstream MIT license](Support/HP2-MIT.txt). The engine’s resources include notices for the engine, fonts and dependencies.
@@ -87,7 +117,7 @@ This independent project is unaffiliated with EA or Warner Bros. The game and fr
 
 ## Português (Brasil)
 
-[English](#harry-potter-and-the-chamber-of-secrets-for-macos) · **Português (Brasil)**
+[English](#harry-potter-and-the-chamber-of-secrets-for-macos) · **Português (Brasil)** · [Histórico de alterações](CHANGELOG.md#ainda-sem-release) · [Modo portátil](#modo-portátil-e-compatibilidade)
 
 ### Harry Potter e a Câmara Secreta para macOS
 
@@ -157,6 +187,20 @@ cd harry-potter-2-chamber-of-secrets-macos
 O aplicativo sai em `dist/Harry Potter 2 PT-BR.app`. O build usa dois trabalhos simultâneos por padrão. Para preparar somente os fontes e verificar o patch, execute `./script/build_engine.sh --prepare-only`. Para recompilar após editar o filtro, execute `./script/build_engine.sh` e repita o último comando de montagem. A variável `HP2_BINARY` permite apontar para um `hp2_game_rust` já compilado com o filtro.
 
 O [script do motor](script/build_engine.sh) confere a [revisão exata](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc/commit/b799437e143908c0ab05b1545b640e62d84fb321), aplica o patch e testa os shaders. Os [testes de idioma](Tests/LanguageTest.swift) verificam as variantes de português e o uso do inglês nos demais casos. Os [testes do launcher](Tests/RemovalTest.swift) usam uma instalação fictícia para verificar os caminhos e a preservação das partidas. Veja também as [medições locais](docs/bugs-aprendizados.md).
+
+### Modo portátil e compatibilidade
+
+Estas opções estão no código posterior à v1.1.0. A compilação padrão continua usando a pasta do usuário e o menu do jogo. Você pode ativar cada opção separadamente.
+
+- `HP2_PORTABLE=1` usa a pasta do launcher como raiz do jogo. Só o processo do motor recebe o novo `HOME`. A desinstalação automática fica desativada.
+- `HP2_DIRECT_CAMPAIGN=1` pula o menu inicial. **Continuar** carrega o arquivo não vazio `User/Save/SaveN.usa` modificado mais recentemente. Em caso de empate, vale o menor número. Sem partida elegível, **Jogar** abre `PrivetDr.unr`. Faça um backup antes de usar. A seleção verifica nomes e tamanhos, sem validar o conteúdo do save.
+- `HP2_STOCK_APP` informa a localização do app original durante a compilação. Esse caminho não fica gravado no launcher.
+
+Para um jogo já importado, siga a [estrutura de pastas e o comando de compilação](#portable-builds-and-compatibility), substituindo o caminho de exemplo pelo seu. Copie o launcher de `dist` para a raiz escolhida, ao lado de `Applications` e `Library`. O script não importa nem move os dados. Se você copiou o perfil, confira se `SavePath` e `Paths=…/*.usa` em `User/HP.ini` apontam para `User/Save` no disco correto. Feche o jogo antes de alternar entre instalações.
+
+**Motor anterior.** Uma edição brasileira passou na importação, mas falhou ao carregar Entry na prévia de 24 de dezembro. Pular o menu não resolve essa incompatibilidade. Para a v0.2.1, defina também `HP2_BINARY` com o caminho do executável filtrado já compilado na [revisão correspondente](https://github.com/cefege/harry-potter-2-chamber-of-secrets-pc/commit/1055e4d9e91e7abaebd6b879172aecab8e8051e1). O empacotamento inclui a biblioteca OpenAL do app original. O script padrão do motor continua compilando a prévia.
+
+**Menu durante a partida.** Se a tela cheia desorganizar o menu, feche o jogo, faça backup de `User/HP.ini` e experimente a [configuração em janela](docs/bugs-aprendizados.md#windowed) se a tela comportar 1440 × 1080. O filtro realça detalhes presentes nas texturas originais.
 
 ### Créditos
 

@@ -11,3 +11,5 @@ swiftc -module-cache-path "$cache" -target arm64-apple-macosx15.0 -parse-as-libr
 "$TMPDIR/RemovalTest"
 swiftc -module-cache-path "$cache" -target arm64-apple-macosx15.0 -parse-as-library Services/LauncherLanguage.swift Tests/LanguageTest.swift -o "$TMPDIR/LanguageTest"
 "$TMPDIR/LanguageTest"
+swiftc -module-cache-path "$cache" -target arm64-apple-macosx15.0 -parse-as-library Services/*.swift Tests/CampaignTest.swift -o "$TMPDIR/CampaignTest"
+"$TMPDIR/CampaignTest"

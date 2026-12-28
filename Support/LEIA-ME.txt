@@ -4,6 +4,11 @@ The launcher opens in Brazilian Portuguese when Portuguese is the primary
 language on your Mac. Otherwise it opens in English. The game language
 depends on the files you import and the editions the engine supports.
 
+For a portable build, keep the launcher beside Applications and Library
+on the game drive. Automatic uninstall is disabled in that mode. See the
+README in Codigo.zip for the folder layout and direct campaign option.
+The following instructions apply to the standard build.
+
 Install the original engine at ~/Applications/HarryPotter2.app and use it
 to import your copy of the PC game. Quit the game and move Harry Potter 2
 PT-BR.app to /Applications. Keep the filename unchanged in both languages.
@@ -17,6 +22,11 @@ To remove only the filter and launcher, move just the launcher to the Trash
 in Finder. Codigo.zip contains the launcher source, patch and README.
 
 Português (Brasil) • macOS 15 ou posterior • Apple Silicon
+
+Na versão portátil, mantenha o launcher ao lado de Applications e Library
+no disco do jogo. A desinstalação automática fica desativada nesse modo.
+O README de Codigo.zip explica a estrutura e a abertura direta da campanha.
+As instruções abaixo valem para a versão padrão.
 
 Se o idioma principal do Mac for português, o launcher abre em português do
 Brasil. Nos demais idiomas, abre em inglês. O idioma do jogo depende dos

@@ -20,6 +20,11 @@ enum LauncherLanguage {
 
     var subtitle: String { text("AND THE CHAMBER OF SECRETS", "E A CÂMARA SECRETA") }
     var play: String { text("Play", "Jogar") }
+    var continueGame: String { text("Continue", "Continuar") }
+    var checkSavePaths: String {
+        text("Check the Save folder and the SavePath and Paths entries in User/HP.ini before playing from this drive.",
+             "Confira a pasta Save e as entradas SavePath e Paths em User/HP.ini antes de jogar neste disco.")
+    }
     var opening: String { text("Opening…", "Abrindo…") }
     var resume: String { text("Return to game", "Voltar ao jogo") }
     var sharpen: String { text("Sharpen textures", "Realçar texturas") }

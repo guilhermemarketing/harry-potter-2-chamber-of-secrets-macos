@@ -21,7 +21,9 @@ struct LauncherView: View {
     }
     private var launchTitle: String {
         if ui.busy {return language.opening}
-        return ui.inGame ? language.resume : language.play
+        if ui.inGame { return language.resume }
+        if files.directCampaign, (try? files.latestSave()) != nil { return language.continueGame }
+        return language.play
     }
     var body: some View {
         VStack(spacing:0) {
@@ -52,11 +54,13 @@ struct LauncherView: View {
                         Label(language.saves, systemImage:"folder")
                     }.foregroundStyle(.white.opacity(0.85))
                     Spacer()
-                    Button { ui.confirm = true } label: {
-                        Label(language.uninstall, systemImage:"trash")
-                    }.foregroundStyle(Color(red:1,green:0.65,blue:0.6))
-                        .disabled(ui.busy || ui.inGame)
-                        .help(ui.inGame ? language.quitToUninstall : language.uninstallHelp)
+                    if !files.portable {
+                        Button { ui.confirm = true } label: {
+                            Label(language.uninstall, systemImage:"trash")
+                        }.foregroundStyle(Color(red:1,green:0.65,blue:0.6))
+                            .disabled(ui.busy || ui.inGame)
+                            .help(ui.inGame ? language.quitToUninstall : language.uninstallHelp)
+                    }
                 }.buttonStyle(.plain).font(.system(size:13,weight:.medium))
             }
             .padding(.horizontal,32).padding(.top,9).padding(.bottom,28)
@@ -91,8 +95,10 @@ struct LauncherView: View {
         }
         do {
             let target = try files.game(detail:detail)
-            ui.busy = true
             let config = NSWorkspace.OpenConfiguration()
+            config.arguments = try files.launchArguments()
+            if files.portable { config.environment = files.gameEnvironment }
+            ui.busy = true
             config.activates = true
             NSWorkspace.shared.openApplication(at:target,configuration:config) { app,error in
                 DispatchQueue.main.async {

@@ -7,12 +7,29 @@ struct Installation {
     let home: URL
     let launcher: URL
     let applications: URL
+    let portable: Bool
+    let directCampaign: Bool
+
+    init(home: URL, launcher: URL, applications: URL, portable: Bool = false, directCampaign: Bool = false) {
+        self.home = portable ? launcher.deletingLastPathComponent() : home
+        self.launcher = launcher
+        self.applications = applications
+        self.portable = portable
+        self.directCampaign = directCampaign
+    }
     var original: URL { home.appendingPathComponent("Applications/HarryPotter2.app") }
     var enhanced: URL { launcher.appendingPathComponent("Contents/Helpers/HP2Nitido.app") }
     var support: URL { home.appendingPathComponent("Library/Application Support/Harry Potter 2") }
     var data: URL { support.appendingPathComponent("Data/Retail") }
     var saves: URL { support.appendingPathComponent("User/Save") }
-    static let current = Installation(home: FileManager.default.homeDirectoryForCurrentUser, launcher: Bundle.main.bundleURL, applications: URL(fileURLWithPath: "/Applications"))
+    static let current = Installation(
+        home: FileManager.default.homeDirectoryForCurrentUser,
+        launcher: Bundle.main.bundleURL,
+        applications: URL(fileURLWithPath: "/Applications"),
+        portable: Bundle.main.object(forInfoDictionaryKey: "HP2Portable") as? Bool == true,
+        directCampaign: Bundle.main.object(forInfoDictionaryKey: "HP2DirectCampaign") as? Bool == true
+    )
+    var gameEnvironment: [String: String] { portable ? ["HOME": home.path] : [:] }
     struct Failure: LocalizedError {
         let message: String
         var errorDescription: String? { message }
@@ -30,6 +47,7 @@ struct Installation {
     }
     func game(detail: Bool) throws -> URL {
         guard dataReady else { throw Failure(LauncherLanguage.current.missingData) }
+        if portable { try validateSavePaths() }
         let target = detail ? enhanced : original
         guard id(target) == (detail ? Self.detailID : Self.stockID),
               FileManager.default.isExecutableFile(atPath: target.appendingPathComponent("Contents/MacOS/HarryPotter2").path) else {
@@ -45,7 +63,7 @@ struct Installation {
         func exact(_ url: URL) -> Bool {
             url.resolvingSymlinksInPath().path == url.standardizedFileURL.path
         }
-        guard launcher.standardizedFileURL.path == expected.standardizedFileURL.path,
+        guard !portable, launcher.standardizedFileURL.path == expected.standardizedFileURL.path,
               id(launcher) == Self.launcherID, exact(launcher),
               (try fm.attributesOfItem(atPath: launcher.path)[.ownerAccountID] as? NSNumber)?.uint32Value == getuid() else { throw err }
         var plan = [URL]()
