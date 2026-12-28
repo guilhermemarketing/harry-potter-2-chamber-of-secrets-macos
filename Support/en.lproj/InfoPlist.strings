@@ -1,0 +1,3 @@
+/* The bundle on disk keeps its original name: the uninstaller checks that path. */
+"CFBundleName" = "Harry Potter 2";
+"CFBundleDisplayName" = "Harry Potter 2";
